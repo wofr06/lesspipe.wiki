@@ -1,4 +1,4 @@
-If you have lesspipe installed (as it is by default on Ubuntu, for example), Adding these lines 
+If you have lesspipe installed (as it is by default on Ubuntu, for example), adding these lines 
 ```vim
 if exists('g:did_load_filetypes') && executable('lesspipe.sh')
   augroup lesspipe
