@@ -14,10 +14,6 @@ if exists('g:did_load_filetypes')
             \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
             \ setlocal filetype=text nomodifiable readonly |
             \ endif
-      " autocmd Filetype pdf
-      "       \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
-      "       \ setlocal filetype=text nomodifiable readonly |
-	  augroup END
   endif
 endif
 ```
