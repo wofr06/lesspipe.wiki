@@ -9,7 +9,7 @@ if exists('g:did_load_filetypes')
   if exists('s:lesspipe_cmd')
 	  augroup lesspipe
 	    autocmd!
-      autocmd BufReadPost * 
+            autocmd BufReadPost * 
             \ if empty(&l:buftype) && filereadable(bufname('%')) && !did_filetype() && !&l:binary |
             \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
             \ setlocal filetype=text nomodifiable readonly |
