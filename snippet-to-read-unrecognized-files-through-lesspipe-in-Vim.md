@@ -7,13 +7,14 @@ if exists('g:did_load_filetypes')
     let s:lesspipe_cmd = 'lesspipe'
   endif
   if exists('s:lesspipe_cmd')
-	  augroup lesspipe
+    augroup lesspipe
 	    autocmd!
             autocmd BufReadPost * 
             \ if empty(&l:buftype) && filereadable(bufname('%')) && !did_filetype() && !&l:binary |
             \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
             \ setlocal filetype=text nomodifiable readonly |
             \ endif
+    augroup END   
   endif
 endif
 ```
