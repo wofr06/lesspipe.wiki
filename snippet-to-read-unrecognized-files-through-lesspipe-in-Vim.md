@@ -1,4 +1,4 @@
-If you have lesspipe installed (as it is by default on Ubuntu, albeit a version under different authorship), adding these lines 
+If you have lesspipe installed (as it is by default on Ubuntu, albeit a version under different authorship), adding these lines
 ```vim
 if exists('g:did_load_filetypes')
   if executable('lesspipe.sh')
@@ -9,12 +9,13 @@ if exists('g:did_load_filetypes')
   if exists('s:lesspipe_cmd')
     augroup lesspipe
       autocmd!
-      autocmd BufReadPost * 
+      autocmd BufReadPost *
             \ if empty(&l:buftype) && filereadable(bufname('%')) && !did_filetype() && !&l:binary |
-            \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
+            \ silent exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
+            \ if line('$') == 1 && empty(getline('$')) | silent edit! % | endif |
             \ setlocal filetype=text nomodifiable readonly |
             \ endif
-    augroup END   
+    augroup END
   endif
 endif
 ```
@@ -26,4 +27,4 @@ Since Vim sets a filetype for `pdf` files, to view them, too, add
           \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
           \ setlocal filetype=text nomodifiable readonly |
 ```
-before `augroup END` above. 
+before `augroup END` above.
