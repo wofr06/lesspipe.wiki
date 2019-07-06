@@ -1,3 +1,6 @@
 Welcome to the `lesspipe` wiki!
 
-To read all file formats recognized by `lesspipe` as text in Vim, have a look at [this entry](https://github.com/wofr06/lesspipe/wiki/snippet-to-read-unrecognized-files-through-lesspipe-in-Vim).
+To read all file formats recognized by `lesspipe` as text 
+
+- in Vim, have a look at [this entry](https://github.com/wofr06/lesspipe/wiki/snippet-to-read-unrecognized-files-through-lesspipe-in-Vim),
+- in mutt, have a look at [this entry](https://github.com/wofr06/lesspipe/wiki/mutt).
