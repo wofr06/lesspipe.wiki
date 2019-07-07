@@ -26,7 +26,7 @@ To diff common binary files, such as `pdf` and Microsoft Office documents, in `g
 and to `git/config`
 ```
 [diff "lesspipe"]
-textconv = lesspipe.sh
+textconv = LESSQUIET=1 lesspipe.sh
 binary = true
 cachetextconv = true
 ```
