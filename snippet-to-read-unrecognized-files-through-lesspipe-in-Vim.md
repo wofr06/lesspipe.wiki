@@ -28,3 +28,18 @@ Since Vim sets a filetype for `pdf` files, to read their text by lesspipe, too, 
           \ setlocal filetype=text nomodifiable readonly |
 ```
 before `augroup END` above.
+
+To ensure that `Vim` displays the text contained in a Microsoft Office or EPUB document instead of listing the files it archives (by the `zipPlugin`, see `:help zip`), 
+
+- either exclude these file types from those handled by `zipPlugin` by adding
+```vim
+" Remove extensions jar?|epub|doc[xm]|xls[xmb]|pp[st][xm] from g:zipPlugin_ext
+" from Sep 13, 2016 and afterwards add back whenever converter unavailable
+let g:zipPlugin_ext='*.apk,*.celzip,*.crtx,*.ear,*.gcsx,*.glox,*.gqsx,*.kmz,*.oxt,*.potm,*.potx,*.ppam,*.sldx,*.thmx,*.vdw,*.war,*.wsz,*.xap,*.xlam,*.xlam,*.xltm,*.xltx,*.xpi,*.zip'
+```
+to your `vimrc`, 
+- or disable it altogether by adding
+```vim
+  let g:loaded_gzip = v:true
+```
+to your `vimrc`, 
