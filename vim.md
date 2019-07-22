@@ -11,8 +11,8 @@ if exists('g:did_load_filetypes')
       autocmd!
       autocmd BufReadPost *
             \ if  empty(&l:buftype) && !did_filetype() && !&l:binary && filereadable(bufname('%')) &&
-            \     system('file --mime --brief ' . shellescape(fnamemodify(resolve(expand('%')), ':p'))) !~# '^text/' |
-            \   silent exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
+            \     system('file --mime --brief ' . fnamemodify(resolve(expand('%')), ':p:S')) !~# '^text/' |
+            \   silent exe '%!' . s:lesspipe_cmd . ' ' . expand('%:S') |
             \   setlocal filetype=text nomodifiable readonly |
             \ endif
 	  augroup END
@@ -24,7 +24,7 @@ to your `vimrc` lets you view all unrecognized files in Vim through lesspipe, if
 Since Vim sets a filetype for `pdf` files, to read their text by lesspipe, too, add
 ```vim
     autocmd Filetype pdf
-          \ exe '%!' . s:lesspipe_cmd . ' ' . shellescape(expand('%')) |
+          \ exe '%!' . s:lesspipe_cmd . ' ' . expand('%:S') |
           \ setlocal filetype=text nomodifiable readonly |
 ```
 before `augroup END` above.
