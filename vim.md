@@ -42,4 +42,6 @@ to your `vimrc`,
 ```vim
   let g:loaded_gzip = v:true
 ```
-to your `vimrc`, 
+to your `vimrc`.
+
+See also the [vim-office](https://github.com/konfekt/vim-office) plug-in to display meaningful text of a binary files read by Vim but without `lesspipe`.
