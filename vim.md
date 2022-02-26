@@ -34,9 +34,7 @@ To ensure that `Vim` displays the text contained in a Microsoft Office or EPUB d
 - either exclude these file types from those handled by `zipPlugin`
 - or disable the 'zipPlugin' altogether
 
-Example:
-
-- exclude some file types from those handled by `zipPlugin`
+Example of how to exclude some file types from those handled by `zipPlugin`
 
 Check what is currently handled by the `zipPlugin`:
 
@@ -60,7 +58,8 @@ let g:zipPlugin_ext='*.apk,*.celzip,*.crtx,*.ear,*.gcsx,*.glox,*.gqsx,*.kmz,*.ox
 
 
 
-- or disable it altogether by adding
+Example of disabling it altogether
+
 ```vim
   let g:loaded_gzip = v:true
 ```
