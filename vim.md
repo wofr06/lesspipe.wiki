@@ -1,7 +1,10 @@
-If you have lesspipe installed (as it is by default on Ubuntu, albeit a version under different authorship), adding these lines
+If you have `lesspipe` (or `run-mailcap` with a suitable [~/.mailcap](https://gist.github.com/Konfekt/9797372146e65a70a44c1e24a35ae0a2) file) installed, as by default on Debian (and derivatives such as Ubuntu), adding these lines
+
 ```vim
 if exists('g:did_load_filetypes')
-  if executable('lesspipe.sh')
+  if executable('run-mailcap')
+    let s:lesspipe_cmd = 'run-mailcap --action=cat'
+  elseif executable('lesspipe.sh')
     let s:lesspipe_cmd = 'LESSQUIET=1 lesspipe.sh'
   elseif executable('lesspipe')
     let s:lesspipe_cmd = 'lesspipe'
