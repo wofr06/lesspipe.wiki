@@ -1,3 +1,5 @@
+# 25 years of lesspipe.sh, the Swiss army knife for less?
+
 In the 1990s, the popularity of the file viewer less grew. The many existing variants of `lesspipe` transform the contents of files to be displayed beforehand.
 
 In addition to the lesspipe variant widely used with Debian and Ubuntu, among others, the lesspipe.sh presented here is one of the most popular versions of such scripts.
