@@ -8,6 +8,8 @@ In addition to the lesspipe variant widely used with Debian and Ubuntu, among ot
 
 While most variants perform a single transformation of the file input, this lesspipe.sh has been able to apply the filtering multiple times since version 1.0, published on February 16, 2000. This makes it possible, for example, to display individual files from archives without unpacking them first, just like in graphical file browsers. If such a file is in man page format, it is then also displayed as a formatted man page and the syntax can be highlighted in color for source code files. This is currently a unique feature of the lesspipe.sh presented here.
 
+![sample_output](https://github.com/user-attachments/assets/f59c27ec-e39a-47fb-9796-c84c289c69a0)
+
 **Does lesspipe require other auxiliary programs?**
 
 The lesspipe.sh already works with the standard programs available in the system, but it makes sense to have at least libreoffice installed and a program for interpreting html, such as w3m or elinks.
