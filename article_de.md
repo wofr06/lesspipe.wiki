@@ -8,6 +8,8 @@ Neben der u.a. mit Debian und Ubuntu verbreiteten Variante lesspipe ist das hier
 
 Während die meisten Varianten sich mit einmaliger Transformation des Dateiinputs begnügen, ist dieses lesspipe.sh seit der Version 1.0 vom 16. Februar 2000 fähig, die Filterung mehrfach anzuwenden. Damit gelingt es zum Beispiel wie in grafischen Dateibrowsern, einzelne Dateien aus Archiven anzuzeigen, ohne die erst zu entpacken. Ist eine solche Datei im man page Format, wird diese dann auch als formatierte man page angezeit und für Source Code Dateien kann die Syntax farbig hervorgehoben werden. Das und die Unterstützung des File Komplettierungsmodes in bash und zsh (siehe weiter unten) sind zumindest derzeit Alleinstellungsmerkmale des hier vorgestellten lesspipe.sh.
 
+![sample_output](https://github.com/user-attachments/assets/c79f2243-aa10-42cb-9ebf-17c87866900b)
+
 **Benötigt lesspipe weitere Hilfsprogramme?**
 
 Das lesspipe.sh funktioniert bereits mit den standardmäßig im System vorhandenen Programmen, sinnvoll ist aber zumindest ein installiertes libreoffice und ein Programm zur Interpretation von html, wie z.B. w3m oder elinks.
