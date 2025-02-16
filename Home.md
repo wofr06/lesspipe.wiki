@@ -1,5 +1,7 @@
 Welcome to the `lesspipe` wiki!
 
+On the occasion of the 25 anniversary of lesspipe.sh using recursive filtering an [article](https://github.com/wofr06/lesspipe/wiki/article_en) was written. It is available in german as well.
+
 To read all file formats recognized by `lesspipe` as text 
 
 - in the text editor `Vim`, have a look at [this entry](https://github.com/wofr06/lesspipe/wiki/vim),
