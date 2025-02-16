@@ -1,4 +1,4 @@
-# 25 years of lesspipe.sh, the Swiss army knife for less?
+# 25 Years of lesspipe.sh, the Swiss army knife for less?
 
 In the 1990s, the popularity of the file viewer less grew. The many existing variants of `lesspipe` transform the contents of files to be displayed beforehand.
 
