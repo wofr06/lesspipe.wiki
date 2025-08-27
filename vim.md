@@ -14,7 +14,7 @@ elseif executable('lesspipe')
 endif
 
 " Require a usable lesspipe command.
-if !exists('s:lesspipe_cmd') || !executable('file') | let s:lesspipe_cmd = '' | endif
+if !exists('s:lesspipe_cmd') || !executable('file') | finish | endif
 
 " Optional upper bound to avoid expensive conversions; override as needed.
 if !exists('g:lesspipe_max_bytes')
@@ -42,28 +42,14 @@ function! s:Lesspipe() abort
   if sz >= 0 && sz ># g:lesspipe_max_bytes | return | endif
 
   " Skip if 'file' says it's text/*.
-  if !empty(s:lesspipe_cmd)
-    " Use argv form to avoid shell and quoting issues.
-    let mime = trim(system(['file', '-b', '--mime-type', abs]))
-    if v:shell_error == 0 && mime =~# '^text/'
-      return
-    endif
-  else
-    " Fallback heuristic: if buffer already looks like text, skip.
-    " Read a small prefix from disk to avoid relying on buffer encoding.
-    " Note: readfile() returns text; still good enough to detect many binaries.
-    let head = readfile(abs, '', 256)
-    if !empty(head) && join(head, "\n") =~# '[^\t\r\n\ -~]'
-      " Non-ASCII present: likely binary => let lesspipe handle it.
-    else
-      return
-    endif
-  endif
+  " Use argv form to avoid shell and quoting issues.
+  let mime = trim(system('file -b --mime-type ' .. shellescape(abs)))
+  if v:shell_error == 0 && mime =~# '^text/' | return | endif
 
   " Apply lesspipe, then lock the buffer down for viewing.
   try
     " Use shellescape for path, keepjumps/keepmarks to avoid disturbing user state.
-    execute 'silent keepjumps keepmarks %!' . s:lesspipe_cmd . ' ' . shellescape(abs)
+    execute 'silent keepjumps keepmarks %!' s:lesspipe_cmd shellescape(abs)
     setlocal filetype=text buftype=nowrite bufhidden=hide noswapfile readonly nomodifiable
     let b:lesspipe_done = 1
   catch /.*/
