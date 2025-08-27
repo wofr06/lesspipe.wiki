@@ -3,9 +3,9 @@ If you have `lesspipe` (or `run-mailcap` with a suitable [~/.mailcap](https://gi
 ```vim
 if &compatible || exists('g:loaded_lesspipe') | finish | endif
 
-if !exists('g:did_load_filetypes') | finish | endif
-
-if executable('run-mailcap')
+if exists('g:lesspipe_cmd')
+  let s:lesspipe_cmd = g:lesspipe_cmd
+elseif executable('run-mailcap')
   let s:lesspipe_cmd = 'run-mailcap --action=cat'
 elseif executable('lesspipe.sh')
   let s:lesspipe_cmd = 'LESSQUIET=1 lesspipe.sh'
@@ -14,7 +14,7 @@ elseif executable('lesspipe')
 endif
 
 " Require a usable lesspipe command.
-if !exists('s:lesspipe_cmd') || !executable('file') | finish | endif
+if !exists('s:lesspipe_cmd') || !executable('file') | let s:lesspipe_cmd = '' | endif
 
 " Optional upper bound to avoid expensive conversions; override as needed.
 if !exists('g:lesspipe_max_bytes')
@@ -29,8 +29,10 @@ function! s:Lesspipe() abort
   " Resolve absolute path; require a regular readable file.
   let abs = expand('%:p')
   if empty(abs) | return | endif
+  if abs =~# '^\w\+://' | return | endif
   if !filereadable(abs) | return | endif
-  if getftype(abs) !=# 'file' | return | endif
+  let ftype = getftype(abs)
+  if ftype !=# 'file' && ftype !=# 'link' | return | endif
 
   " Respect existing filetype detection.
   if &l:filetype !=# '' || did_filetype() | return | endif
@@ -40,7 +42,7 @@ function! s:Lesspipe() abort
   if sz >= 0 && sz ># g:lesspipe_max_bytes | return | endif
 
   " Skip if 'file' says it's text/*.
-  if executable('file')
+  if !empty(s:lesspipe_cmd)
     " Use argv form to avoid shell and quoting issues.
     let mime = trim(system(['file', '-b', '--mime-type', abs]))
     if v:shell_error == 0 && mime =~# '^text/'
