@@ -80,7 +80,7 @@ Since Vim sets a filetype for `pdf` files, to read their text by lesspipe, too, 
 ```vim
     autocmd Filetype pdf
           \ exe '%!' . s:lesspipe_cmd . ' ' . expand('%:S') |
-          \ setlocal filetype=text nomodifiable readonly |
+          \ setlocal filetype=text nomodifiable readonly
 ```
 before `augroup END` above.
 
@@ -111,13 +111,10 @@ Remove the desired extensions, for example, jar?|epub|doc[xm]|xls[xmb]|pp[st][xm
 let g:zipPlugin_ext='*.apk,*.celzip,*.crtx,*.ear,*.gcsx,*.glox,*.gqsx,*.kmz,*.oxt,*.potm,*.potx,*.ppam,*.sldx,*.thmx,*.vdw,*.war,*.wsz,*.xap,*.xlam,*.xlam,*.xltm,*.xltx,*.xpi,*.zip'
 ```
 
-
-
 Example of disabling it altogether
 
 ```vim
   let g:loaded_gzip = v:true
 ```
-
 
 See also the [vim-office](https://github.com/konfekt/vim-office) plug-in to display meaningful text of a binary files read by Vim but without `lesspipe`.
