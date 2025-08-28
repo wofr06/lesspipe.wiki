@@ -34,7 +34,7 @@ function! s:Lesspipe() abort
   if abs =~# '^\w\+://' | return | endif
 
   " Respect existing filetype detection.
-  if !empty(&l:filetype) || did_filetype() | return | endif
+  if (!empty(&l:filetype) || did_filetype()) && !exists('b:lesspipe_force') | return | endif
 
   " Size guard to avoid heavy processing.
   let sz = getfsize(abs)
@@ -57,16 +57,10 @@ endfunction
 
 augroup lesspipe
   autocmd!
-  autocmd BufReadPost * call s:Lesspipe()
+  autocmd BufReadPost *   call s:Lesspipe()
+  " "  Vim sets a filetype for pdf files; uncomment to force lesspipe on them.
+  " autocmd Filetype    pdf let b:lesspipe_force = 1 | doautocmd lesspipe BufReadPost
 augroup END
-```
-to your `vimrc` lets you view all unrecognized files in Vim through lesspipe, if not explicitely intended otherwise, for example, by passing the parameter `-b` (for binary) on the command line.
-
-Since Vim sets a filetype for `pdf` files, to read their text by lesspipe, too, add
-```vim
-    autocmd Filetype pdf
-          \ exe '%!' . s:lesspipe_cmd . ' ' . expand('%:S') |
-          \ setlocal filetype=text nomodifiable readonly
 ```
 before `augroup END` above.
 
