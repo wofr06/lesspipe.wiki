@@ -24,31 +24,29 @@ endif
 function! s:Lesspipe() abort
   " Skip if already transformed or unsuitable buffer types.
   if exists('b:lesspipe_done') | return | endif
-  if &l:buftype !=# '' || &l:binary | return | endif
+  if !empty(&l:buftype) || &l:binary | return | endif
 
   " Resolve absolute path; require a regular readable file.
-  let abs = expand('%:p')
-  if empty(abs) | return | endif
-  if abs =~# '^\w\+://' | return | endif
+  let abs = resolve(expand('%:p'))
+  if getftype(abs) !=# 'file' | return | endif
   if !filereadable(abs) | return | endif
-  let ftype = getftype(abs)
-  if ftype !=# 'file' && ftype !=# 'link' | return | endif
+  " Skip URLs such as vim's netrw.
+  if abs =~# '^\w\+://' | return | endif
 
   " Respect existing filetype detection.
-  if &l:filetype !=# '' || did_filetype() | return | endif
+  if !empty(&l:filetype) || did_filetype() | return | endif
 
   " Size guard to avoid heavy processing.
   let sz = getfsize(abs)
-  if sz >= 0 && sz ># g:lesspipe_max_bytes | return | endif
+  if sz >= 0 && sz > g:lesspipe_max_bytes | return | endif
 
   " Skip if 'file' says it's text/*.
-  " Use argv form to avoid shell and quoting issues.
   let mime = trim(system('file -b --mime-type ' .. shellescape(abs)))
   if v:shell_error == 0 && mime =~# '^text/' | return | endif
 
   " Apply lesspipe, then lock the buffer down for viewing.
   try
-    " Use shellescape for path, keepjumps/keepmarks to avoid disturbing user state.
+    " Use keepjumps/keepmarks to avoid disturbing user state.
     execute 'silent keepjumps keepmarks %!' s:lesspipe_cmd shellescape(abs)
     setlocal filetype=text buftype=nowrite bufhidden=hide noswapfile readonly nomodifiable
     let b:lesspipe_done = 1
