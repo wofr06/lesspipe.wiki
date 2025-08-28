@@ -1,16 +1,16 @@
-If you have `lesspipe` (or `run-mailcap` with a suitable [~/.mailcap](https://gist.github.com/Konfekt/9797372146e65a70a44c1e24a35ae0a2) file) installed, as by default on Debian (and derivatives such as Ubuntu), add a file `plugin/lesspipe.vim` into your vimfiles folder `~/.vim` or `$XDG_CONFIG_HOME/vim` reading
+If you have `lesspipe.sh`, `lesspipe` (as is the default on Debian and derivatives, such as Ubuntu, but falls short, among others, displaying archives) or `run-mailcap` (with a suitable [~/.mailcap](https://gist.github.com/Konfekt/9797372146e65a70a44c1e24a35ae0a2) file) installed, as by default on Debian (and derivatives such as Ubuntu), add a file `plugin/lesspipe.vim` into your vimfiles folder `~/.vim` or `$XDG_CONFIG_HOME/vim` reading
 
 ```vim
 if &compatible || exists('g:loaded_lesspipe') | finish | endif
 
 if exists('g:lesspipe_cmd')
   let s:lesspipe_cmd = g:lesspipe_cmd
-elseif executable('run-mailcap')
-  let s:lesspipe_cmd = 'run-mailcap --action=cat'
 elseif executable('lesspipe.sh')
   let s:lesspipe_cmd = 'LESSQUIET=1 lesspipe.sh'
 elseif executable('lesspipe')
   let s:lesspipe_cmd = 'lesspipe'
+elseif executable('run-mailcap')
+  let s:lesspipe_cmd = 'run-mailcap --action=cat'
 endif
 
 " Require a usable lesspipe command.
