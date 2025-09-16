@@ -38,8 +38,7 @@ function! s:Lesspipe() abort
 
   " Size guard to avoid heavy processing.
   let sz = getfsize(abs)
-  if sz == 0 | return | endif
-  if sz > g:lesspipe_max_bytes | return | endif
+  if sz == 0 || sz > g:lesspipe_max_bytes | return | endif
 
   " Skip if 'file' says it's text/*.
   let mime = trim(system('file -b --mime-type ' .. shellescape(abs)))
