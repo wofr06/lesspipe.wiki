@@ -61,6 +61,7 @@ augroup lesspipe
   " "  Vim sets a filetype for pdf files; uncomment to force lesspipe on them.
   " autocmd Filetype    pdf let b:lesspipe_force = 1 | doautocmd lesspipe BufReadPost
 augroup END
+" doautocmd lesspipe Filetype pdf
 ```
 before `augroup END` above.
 
