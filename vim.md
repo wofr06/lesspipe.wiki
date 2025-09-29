@@ -42,7 +42,7 @@ function! s:Lesspipe() abort
 
   " Skip if 'file' says it's text/*.
   let mime = trim(system('file -b --mime-type ' .. shellescape(abs)))
-  if v:shell_error == 0 && mime =~# '^text/' | return | endif
+  if v:shell_error == 0 && mime =~# '\v^%(text|message)/' | return | endif
 
   " Apply lesspipe, then lock the buffer down for viewing.
   try
