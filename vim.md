@@ -40,9 +40,12 @@ function! s:Lesspipe() abort
   let sz = getfsize(abs)
   if sz == 0 || sz > g:lesspipe_max_bytes | return | endif
 
-  " Skip if 'file' says it's text/*.
+  " Skip if 'file' says it's of textual type
   let mime = trim(system('file -b --mime-type ' .. shellescape(abs)))
-  if v:shell_error == 0 && mime =~# '\v^%(text|message)/' | return | endif
+  if v:shell_error == 0
+    if mime =~# '\v^%(text|message)/' | return | endif
+    if mime =~# '\v%(json|xml|javascript|ecmascript|x-(%(ba|c|k|z)?sh|shellscript)|yaml|toml)$' | return | endif
+  endif
 
   " Apply lesspipe, then lock the buffer down for viewing.
   try
