@@ -66,7 +66,6 @@ augroup lesspipe
 augroup END
 " doautocmd lesspipe Filetype pdf
 ```
-before `augroup END` above.
 
 To ensure that `Vim` displays the text contained in a Microsoft Office or EPUB document instead of listing the files it archives (by the `zipPlugin`, see `:help zip`),  edit your .vimrc choosing one of these 2 options:
 
