@@ -51,7 +51,7 @@ function! s:Lesspipe() abort
   try
     " Use keepjumps/keepmarks to avoid disturbing user state.
     execute 'silent keepjumps keepmarks %!' s:lesspipe_cmd shellescape(abs)
-    setlocal filetype=text buftype=nowrite bufhidden=hide noswapfile readonly nomodifiable
+    setlocal filetype=text fileencoding=utf-8 buftype=nowrite bufhidden=hide noswapfile readonly nomodifiable
     let b:lesspipe_done = 1
   catch /.*/
     " Leave buffer unchanged on failure.
