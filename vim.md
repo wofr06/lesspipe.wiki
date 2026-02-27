@@ -62,9 +62,8 @@ augroup lesspipe
   autocmd!
   autocmd BufReadPost *   call s:Lesspipe()
   " "  Vim sets a filetype for pdf files; uncomment to force lesspipe on them.
-  " autocmd Filetype    pdf let b:lesspipe_force = 1 | doautocmd lesspipe BufReadPost
+  " autocmd BufReadCmd *.{PDF,pdf} if if filereadable(resolve(expand('<afile>:p'))) | let b:lesspipe_force = 1 | doautocmd lesspipe BufReadPost
 augroup END
-" doautocmd lesspipe Filetype pdf
 ```
 
 To ensure that `Vim` displays the text contained in a Microsoft Office or EPUB document instead of listing the files it archives (by the `zipPlugin`, see `:help zip`),  edit your .vimrc choosing one of these 2 options:
