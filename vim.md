@@ -59,12 +59,12 @@ function! s:Lesspipe() abort
   let save = [ &l:modifiable, &l:readonly, &l:binary, &l:buftype ]
   try
     if force | setlocal buftype= nobinary | endif
-    setlocal modifiable noreadonly
+    setlocal modifiable noreadonly fileencoding=utf-8
     " Use keepjumps/keepmarks to avoid disturbing user state.
     execute 'silent keepjumps keepmarks %!' s:lesspipe_cmd shellescape(abs)
     setlocal nomodifiable readonly
     setlocal buftype=nowrite bufhidden=hide noswapfile
-    setlocal filetype=text fileencoding=utf-8
+    setlocal filetype=text
     let b:lesspipe_done = 1
   catch /.*/
     let [ &l:modifiable, &l:readonly, &l:binary, &l:buftype ] = save
