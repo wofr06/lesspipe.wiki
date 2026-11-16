@@ -1,4 +1,4 @@
-If you have `lesspipe.sh`, `lesspipe` (as is the default on Debian and derivatives, such as Ubuntu, but falls short, among others, displaying archives) or `run-mailcap` (with a suitable [~/.mailcap](https://gist.github.com/Konfekt/9797372146e65a70a44c1e24a35ae0a2) file) installed, as by default on Debian (and derivatives such as Ubuntu), add a file `plugin/lesspipe.vim` into your vimfiles folder `~/.vim` or `$XDG_CONFIG_HOME/vim` reading
+If `lesspipe.sh`, `lesspipe` (the default on Debian and derivatives, such as Ubuntu, which, among others, falls short of displaying archives) or `run-mailcap` (with a suitable [~/.mailcap](https://gist.github.com/Konfekt/9797372146e65a70a44c1e24a35ae0a2) file) is installed, then Vim shows the text of binary files, such as PDF files, office documents or archives, by a file `plugin/lesspipe.vim` in your vimfiles folder `~/.vim` or `$XDG_CONFIG_HOME/vim` (or `~/.config/nvim` for Neovim) reading
 
 ```vim
 if &compatible || exists('g:loaded_lesspipe') | finish | endif
@@ -13,9 +13,8 @@ elseif executable('lesspipe')
 elseif executable('run-mailcap')
   let s:lesspipe_cmd = 'run-mailcap --action=cat'
 endif
-let s:executable_file = executable('file')
 
-" Require a usable lesspipe command.
+" Require a usable lesspipe command and file(1) to tell text from binary files.
 if !exists('s:lesspipe_cmd') || !executable('file') | finish | endif
 
 " Optional upper bound to avoid expensive conversions; override as needed.
@@ -24,93 +23,81 @@ if !exists('g:lesspipe_max_bytes')
 endif
 
 function! s:IsTextMime(path) abort
-  if !s:executable_file | return 0 | endif
   let mime = trim(system('file -b --mime-type ' . shellescape(a:path)))
-  if v:shell_error != 0 | return 0 | endif
-  if mime =~# '\v^%(text|message)/' | return 1 | endif
-  if mime =~# '\v%(json|xml|javascript|ecmascript|x-(%(ba|c|k|z)?sh|shellscript)|yaml|toml)$' | return 1 | endif
+  " If file(1) fails, leave the file alone.
+  if v:shell_error != 0 | return 1 | endif
+  if mime =~# '\v^%(text|message|inode)/' | return 1 | endif
+  if mime =~# '\v%(json|xml|javascript|ecmascript|x-%(%(ba|c|k|z)?sh|shellscript)|yaml|toml)$' | return 1 | endif
   return 0
 endfunction
 
 function! s:Lesspipe() abort
-  " Skip if already transformed or unsuitable buffer types.
-  if exists('b:lesspipe_done') | return | endif
-  " Respect existing filetype detection.
-  let force = get(b:, 'lesspipe_force', 0)
+  " A converted buffer is converted again when reloaded by :edit.
+  let done = get(b:, 'lesspipe_done', 0)
+  let force = done || get(b:, 'lesspipe_force', 0)
+  " Respect existing filetype detection and skip special buffers.
   if !force && (!empty(&l:filetype) || did_filetype()) | return | endif
-
-  if !empty(&l:buftype) || &l:binary | return | endif
+  if (!done && !empty(&l:buftype)) || &l:binary | return | endif
 
   " Resolve absolute path; require a regular readable file.
-  let abs = resolve(expand('%:p'))
-  if getftype(abs) !=# 'file' | return | endif
-  if !filereadable(abs) | return | endif
-  " Skip URLs such as vim's netrw.
-  if abs =~# '^\w\+://' | return | endif
+  let path = resolve(expand('%:p'))
+  if getftype(path) !=# 'file' || !filereadable(path) | return | endif
 
-  " Size guard to avoid heavy processing.
-  let sz = getfsize(abs)
-  if sz == 0 | echomsg 'lesspipe: skipping empty file ' . abs | return | endif
-  if sz > g:lesspipe_max_bytes | echomsg 'lesspipe: skipping large file ' . abs | return | endif
+  " Size guard to avoid heavy processing; getfsize() is -2 if too large to tell.
+  let size = getfsize(path)
+  if size == 0 | return | endif
+  if size < 0 || size > g:lesspipe_max_bytes
+    echomsg 'lesspipe: skipping large file ' . path
+    return
+  endif
 
-  if !force && s:IsTextMime(abs) | return | endif
+  if !force && s:IsTextMime(path) | return | endif
 
-  " Apply lesspipe, then lock the buffer down for viewing.
-  let save = [ &l:modifiable, &l:readonly, &l:binary, &l:buftype ]
-  try
-    if force | setlocal buftype= nobinary | endif
-    setlocal modifiable noreadonly fileencoding=utf-8
-    " Use keepjumps/keepmarks to avoid disturbing user state.
-    execute 'silent keepjumps keepmarks %!' s:lesspipe_cmd shellescape(abs)
-    setlocal nomodifiable readonly
-    setlocal buftype=nowrite bufhidden=hide noswapfile
-    setlocal filetype=text
-    let b:lesspipe_done = 1
-  catch /.*/
-    let [ &l:modifiable, &l:readonly, &l:binary, &l:buftype ] = save
-    echomsg $"lesspipe: failed for {abs}: {v:exception}"
-  endtry
+  " Run the command on the file itself, neither piping the buffer into it nor
+  " letting :! expand % or # in the file name. Ignore its exit status, as
+  " lesspipe.sh exits 1 if $LESSOPEN starts with ||, and keep the file as read
+  " if there is no output, as less does.
+  let lines = systemlist(s:lesspipe_cmd . ' ' . shellescape(path) . ' 2>/dev/null')
+  if empty(lines) | return | endif
+  " Drop color escapes, as added for example if $LESS contains -R.
+  call map(lines, {_, line -> substitute(line, '\e\[[0-9;?]*[[:alpha:]]', '', 'g')})
+
+  " Replace the buffer without keeping the original in the undo history, then
+  " lock the buffer down for viewing.
+  let undolevels = &l:undolevels
+  setlocal modifiable noreadonly undolevels=-1
+  silent %delete _
+  call setline(1, lines)
+  let &l:undolevels = undolevels
+  setlocal nomodifiable readonly
+  setlocal buftype=nowrite bufhidden=hide noswapfile
+  let b:lesspipe_done = 1
+  setlocal filetype=text
 endfunction
 
 augroup lesspipe
   autocmd!
-  autocmd BufReadPost *   call s:Lesspipe()
-  "  Vim sets a filetype for pdf files; force lesspipe on them.
-  " autocmd BufReadCmd *.{PDF,pdf} if filereadable(resolve(expand('<afile>:p'))) | let b:lesspipe_force = 1 | doautocmd lesspipe BufReadPost
+  " Vim sets a filetype for PDF files; uncomment to convert them nonetheless.
+  " autocmd BufReadPost *.{PDF,pdf} let b:lesspipe_force = 1
+  autocmd BufReadPost * call s:Lesspipe()
 augroup END
 ```
 
-To ensure that `Vim` displays the text contained in a Microsoft Office or EPUB document instead of listing the files it archives (by the `zipPlugin`, see `:help zip`),  edit your .vimrc choosing one of these 2 options:
+It needs `file` to tell text from binary files and uses the first of `lesspipe.sh`, `lesspipe` and `run-mailcap` that is installed, unless set by, for example, `let g:lesspipe_cmd = 'run-mailcap --action=cat'`.
+Files larger than `g:lesspipe_max_bytes` and files Vim detects a filetype for, such as PDF files, are left alone; uncomment the `*.{PDF,pdf}` line, or add more such lines, to convert them nonetheless.
+The text is read-only and `:edit` converts the file again.
 
-- either exclude these file types from those handled by `zipPlugin`
-- or disable the 'zipPlugin' altogether
+To ensure that Vim displays the text contained in a Microsoft Office, OpenDocument or EPUB document instead of listing the files it archives (by the `zipPlugin`, see `:help zip`), either
 
-Example of how to exclude some file types from those handled by `zipPlugin`
+- add a file `after/plugin/lesspipe.vim` reading
 
-Check what is currently handled by the `zipPlugin`:
+  ```vim
+  " Let lesspipe show the text of office documents and EPUB books instead of
+  " zipPlugin listing the files they archive; other zip files stay with zipPlugin.
+  silent! autocmd! zip BufReadCmd *.docm,*.docx,*.dotm,*.dotx,*.epub,*.odp,*.ods,*.odt,*.otp,*.ots,*.ott,*.potm,*.potx,*.ppsm,*.ppsx,*.pptm,*.pptx,*.xlsb,*.xlsm,*.xlsx,*.xltm,*.xltx
+  ```
 
-```vim
-echo g:zipPlugin_ext
-```
+  so that other zip files are still listed by the `zipPlugin`, or
+- disable the `zipPlugin` altogether by `let g:loaded_zipPlugin = 1` in your vimrc.
 
-```vim
-*.aar,*.apk,*.celzip,*.crtx,*.docm,*.docx,*.dotm,*.dotx,*.ear,*.epub,*.gcsx,*.glox,*.gqsx,*.ja,*.jar,*.kmz,*.odb,*.odc,*.od
-f,*.odg,*.odi,*.odm,*.odp,*.ods,*.odt,*.otc,*.otf,*.otg,*.oth,*.oti,*.otp,*.ots,*.ott,*.oxt,*.potm,*.potx,*.ppam,*.ppsm,*.p
-psx,*.pptm,*.pptx,*.sldx,*.thmx,*.vdw,*.war,*.wsz,*.xap,*.xlam,*.xlam,*.xlsb,*.xlsm,*.xlsx,*.xltm,*.xltx,*.xpi,*.zip
-```
-
-Remove the desired extensions, for example, jar?|epub|doc[xm]|xls[xmb]|pp[st][xm], so that they can be handled by lesspipe inside vim
-
-```vim
-" Remove extensions jar?|epub|doc[xm]|xls[xmb]|pp[st][xm] from g:zipPlugin_ext
-" from Sep 13, 2016 and afterwards add back whenever converter unavailable
-let g:zipPlugin_ext='*.apk,*.celzip,*.crtx,*.ear,*.gcsx,*.glox,*.gqsx,*.kmz,*.oxt,*.potm,*.potx,*.ppam,*.sldx,*.thmx,*.vdw,*.war,*.wsz,*.xap,*.xlam,*.xlam,*.xltm,*.xltx,*.xpi,*.zip'
-```
-
-Example of disabling it altogether
-
-```vim
-  let g:loaded_gzip = v:true
-```
-
-See also the [vim-office](https://github.com/konfekt/vim-office) plug-in to display meaningful text of a binary files read by Vim but without `lesspipe`.
+See also the [vim-office](https://github.com/konfekt/vim-office) plug-in to display the text of such binary files in Vim without `lesspipe`.
